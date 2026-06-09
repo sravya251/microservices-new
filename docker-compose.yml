@@ -1,0 +1,328 @@
+version: '3.7'
+
+services:
+
+  ## MySQL Docker Compose Config
+  ## MySQL Order Database
+  mysql-user:
+    container_name: mysql-user
+    image: mysql:8.0
+    restart: always
+
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: user-service
+      MYSQL_USER: raja
+      MYSQL_PASSWORD: password
+
+    ports:
+      - "3308:3306"
+
+    volumes:
+      - mysql-user-data:/var/lib/mysql
+
+    networks:
+      - microservices-network
+
+  ## MySQL Inventory Database
+  mysql-catalog:
+    container_name: mysql-catalog
+    image: mysql:8.0
+    restart: always
+
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: catalogs-service
+      MYSQL_USER: raja
+      MYSQL_PASSWORD: password
+
+    ports:
+      - "3307:3306"
+
+    volumes:
+      - mysql-catalog-data:/var/lib/mysql
+
+    networks:
+      - microservices-network
+
+  ## MySQL Cart Database
+  mysql-cart:
+    container_name: mysql-cart
+    image: mysql:8.0
+    restart: always
+
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: cart-service
+      MYSQL_USER: raja
+      MYSQL_PASSWORD: password
+
+    ports:
+      - "3309:3306"
+
+    volumes:
+      - mysql-cart-data:/var/lib/mysql
+
+    networks:
+      - microservices-network
+
+  #  ## Keycloak Config with Mysql database
+  #  keycloak-mysql:
+  #    container_name: keycloak-mysql
+  #    image: mysql:5.7
+  #    volumes:
+  #      - ./mysql_keycloak_data:/var/lib/mysql
+  #    environment:
+  #      MYSQL_ROOT_PASSWORD: root
+  #      MYSQL_DATABASE: keycloak
+  #      MYSQL_USER: keycloak
+  #      MYSQL_PASSWORD: password
+
+  #
+  #  keycloak:
+  #    container_name: keycloak
+  #    image: quay.io/keycloak/keycloak:18.0.0
+  #    command: [ "start-dev", "--import-realm" ]
+  #    environment:
+  #      DB_VENDOR: MYSQL
+  #      DB_ADDR: mysql
+  #      DB_DATABASE: keycloak
+  #      DB_USER: keycloak
+  #      DB_PASSWORD: password
+  #      KEYCLOAK_ADMIN: admin
+  #      KEYCLOAK_ADMIN_PASSWORD: admin
+  #    ports:
+  #      - "8080:8080"
+  #    volumes:
+  #      - ./realms/:/opt/keycloak/data/import/
+  #    depends_on:
+  #      - keycloak-mysql
+
+  #
+  #  zookeeper:
+  #    image: confluentinc/cp-zookeeper:7.0.1
+  #    container_name: zookeeper
+  #    ports:
+  #      - "2181:2181"
+  #    environment:
+  #      ZOOKEEPER_CLIENT_PORT: 2181
+  #      ZOOKEEPER_TICK_TIME: 2000
+
+  #
+  #  broker:
+  #    image: confluentinc/cp-kafka:7.0.1
+  #    container_name: broker
+  #    ports:
+  #      - "9092:9092"
+  #    depends_on:
+  #      - zookeeper
+  #    environment:
+  #      KAFKA_BROKER_ID: 1
+  #      KAFKA_ZOOKEEPER_CONNECT: 'zookeeper:2181'
+  #      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,PLAINTEXT_INTERNAL:PLAINTEXT
+  #      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://localhost:9092,PLAINTEXT_INTERNAL://broker:29092
+  #      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+  #      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+  #      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+
+  #
+  #  ## Zipkin
+  #  zipkin:
+  #    image: openzipkin/zipkin
+  #    container_name: zipkin
+  #    ports:
+  #      - "9411:9411"
+
+  ## Eureka Server
+  service-registry:
+    container_name: service-registry
+    image: sravyachinthakunta/service-registry:latest
+
+    ports:
+      - "8761:8761"
+
+    networks:
+      - microservices-network
+
+  api-gateway:
+    container_name: api-gateway
+    image: sravyachinthakunta/api-gateway:latest
+
+    ports:
+      - "8181:8080"
+
+    expose:
+      - "8181"
+
+    environment:
+      - LOGGING_LEVEL_ORG_SPRINGFRAMEWORK_SECURITY=TRACE
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://service-registry:8761/eureka
+
+    depends_on:
+      - service-registry
+
+    restart: always
+
+    networks:
+      - microservices-network
+
+  ## Catalog-Service Docker Compose Config
+  catalog-service:
+    container_name: catalogs-service
+    image: sravyachinthakunta/catalog-service:latest
+
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:mysql://mysql-catalog:3306/catalogs-service
+      - SPRING_DATASOURCE_USERNAME=raja
+      - SPRING_DATASOURCE_PASSWORD=password
+      - SPRING_JPA_HIBERNATE_DDL_AUTO=update
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://service-registry:8761/eureka
+
+    depends_on:
+      - mysql-catalog
+      - service-registry
+      - api-gateway
+
+    restart: always
+
+    networks:
+      - microservices-network
+
+  ## Cart-Service Docker Compose Config
+  cart-service:
+    container_name: cart-service
+    image: sravyachinthakunta/cart-service:latest
+
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:mysql://mysql-cart:3306/cart-service
+      - SPRING_DATASOURCE_USERNAME=raja
+      - SPRING_DATASOURCE_PASSWORD=password
+      - SPRING_JPA_HIBERNATE_DDL_AUTO=update
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://service-registry:8761/eureka
+
+    depends_on:
+      - mysql-cart
+      - service-registry
+      - api-gateway
+
+    restart: always
+
+    networks:
+      - microservices-network
+
+  ## MySQL Order Database
+  mysql-order:
+    container_name: mysql-order
+    image: mysql:8.0
+    restart: always
+
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: order-service
+      MYSQL_USER: raja
+      MYSQL_PASSWORD: password
+
+    ports:
+      - "3310:3306"
+
+    volumes:
+      - mysql-order-data:/var/lib/mysql
+
+    networks:
+      - microservices-network
+
+  ## Order-Service Docker Compose Config
+  order-service:
+    container_name: order-service
+    image: sravyachinthakunta/order-service:latest
+
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:mysql://mysql-order:3306/order-service
+      - SPRING_DATASOURCE_USERNAME=raja
+      - SPRING_DATASOURCE_PASSWORD=password
+      - SPRING_JPA_HIBERNATE_DDL_AUTO=update
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://service-registry:8761/eureka
+
+    depends_on:
+      - mysql-order
+      - service-registry
+      - api-gateway
+
+    restart: always
+
+    networks:
+      - microservices-network
+
+  ## User-Service Docker Compose Config
+  user-service:
+    container_name: user-service
+    image: sravyachinthakunta/user-service:latest
+
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:mysql://mysql-user:3306/user-service
+      - SPRING_DATASOURCE_USERNAME=raja
+      - SPRING_DATASOURCE_PASSWORD=password
+      - SPRING_JPA_HIBERNATE_DDL_AUTO=update
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://service-registry:8761/eureka
+
+    depends_on:
+      - mysql-user
+      - service-registry
+      - api-gateway
+
+    restart: always
+
+    networks:
+      - microservices-network
+
+#  ## Notification-Service Docker Compose Config
+#  notification-service:
+#    container_name: notification-service
+#    image: microservices-tutorial/notification-service:latest
+#    environment:
+#      - SPRING_PROFILES_ACTIVE=docker
+#    depends_on:
+#      - zipkin
+#      - broker
+#      - discovery-server
+#      - api-gateway
+
+#  ## Prometheus
+#  prometheus:
+#    image: prom/prometheus:v2.37.1
+#    container_name: prometheus
+#    restart: always
+#    ports:
+#      - "9090:9090"
+#    volumes:
+#      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml
+#    depends_on:
+#      - product-service
+#      - inventory-service
+#      - order-service
+#      - notification-service
+
+#
+#  grafana:
+#    image: grafana/grafana-oss:8.5.2
+#    container_name: grafana
+#    restart: always
+#    ports:
+#      - "3000:3000"
+#    links:
+#      - prometheus:prometheus
+#    volumes:
+#      - ./grafana:/var/lib/grafana
+#    environment:
+#      - GF_SECURITY_ADMIN_USER=admin
+#      - GF_SECURITY_ADMIN_PASSWORD=password
+
+volumes:
+  mysql-user-data:
+  mysql-catalog-data:
+  mysql-cart-data:
+  mysql-order-data:
+
+networks:
+  microservices-network:
+    driver: bridge

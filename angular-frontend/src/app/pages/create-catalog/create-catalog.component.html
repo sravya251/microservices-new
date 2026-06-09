@@ -1,0 +1,41 @@
+<section class="card auth-panel">
+  <div class="hero">
+    <h1>Add a new catalog item</h1>
+    <p>Publish an item to the catalog service. You can optionally assign a category ID.</p>
+  </div>
+
+  <form [formGroup]="catalogForm" (ngSubmit)="onSubmit()" class="form-grid">
+    <label>
+      Title
+      <input formControlName="catalogTitle" placeholder="Product name" />
+    </label>
+
+    <label>
+      Product image URL
+      <input formControlName="imageUrl" placeholder="https://..." />
+    </label>
+
+    <label>
+      SKU
+      <input formControlName="sku" placeholder="Product SKU" />
+    </label>
+
+    <label>
+      Price
+      <input type="number" formControlName="priceUnit" placeholder="Unit price" />
+    </label>
+
+    <label>
+      Quantity
+      <input type="number" formControlName="quantity" placeholder="Stock count" />
+    </label>
+
+    <label>
+      Category ID
+      <input formControlName="categoryId" placeholder="Optional category id" />
+    </label>
+
+    <button type="submit" [disabled]="isLoading">{{ isLoading ? 'Saving...' : 'Create item' }}</button>
+    <div *ngIf="message" class="error-pill">{{ message }}</div>
+  </form>
+</section>

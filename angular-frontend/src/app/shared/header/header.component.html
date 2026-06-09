@@ -1,0 +1,13 @@
+<header class="header shell card">
+  <div class="header-brand">
+    <a routerLink="/" class="brand">Microservices Shop</a>
+    <p class="tagline">Login, browse catalogs, and add items with a modern ecommerce UI.</p>
+  </div>
+  <nav class="nav-links">
+    <a routerLink="/catalogs">Catalogs</a>
+    <a routerLink="/create-catalog" *ngIf="auth.isLoggedIn()">Create Item</a>
+    <a routerLink="/register" *ngIf="!auth.isLoggedIn()">Register</a>
+    <a routerLink="/login" *ngIf="!auth.isLoggedIn()">Login</a>
+    <button class="ghost" *ngIf="auth.isLoggedIn()" (click)="logout()">Logout</button>
+  </nav>
+</header>

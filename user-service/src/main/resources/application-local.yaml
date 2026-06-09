@@ -1,0 +1,51 @@
+server:
+    port: 9091
+
+spring:
+    application:
+        name: Identity-Service
+
+    datasource:
+        url: jdbc:h2:mem:userservicedb;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+        username: sa
+        password:
+        driver-class-name: org.h2.Driver
+
+    h2:
+        console:
+            enabled: true
+            path: /h2-console
+
+    jpa:
+        hibernate:
+            ddl-auto: create-drop
+        show-sql: true
+        database-platform: org.hibernate.dialect.H2Dialect
+        properties:
+            hibernate:
+                format_sql: true
+                enable_lazy_load_no_trans: true
+
+application:
+    security:
+        jwt:
+            secret-key: 586B633834416E396D7436753879382F423F4428482B4C6250655367566B5970
+            expiration: 900000
+            cookie-name: jwt-cookie
+            refresh-token:
+                expiration: 1296000000
+                cookie-name: refresh-jwt-cookie
+
+eureka:
+    client:
+        serviceUrl:
+            defaultZone: http://localhost:8761/eureka
+    instance:
+        hostname: localhost
+        instance-id: ${spring.application.name}:${server.port}
+        prefer-ip-address: true
+        ip-address: 127.0.0.1
+
+logging:
+    level:
+        org.springframework.security: DEBUG

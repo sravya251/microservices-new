@@ -1,0 +1,28 @@
+<section class="card page-panel">
+  <div class="catalogs-header">
+    <div>
+      <h1>Catalogs</h1>
+      <p class="small-text">Browse the latest items available from the catalog service.</p>
+    </div>
+    <a class="button secondary" routerLink="/create-catalog">Add new product</a>
+  </div>
+
+  <div *ngIf="loading" class="info-pill">Loading catalogs...</div>
+  <div *ngIf="error" class="error-pill">{{ error }}</div>
+
+  <div class="row grid-3" *ngIf="!loading && !error">
+    <article class="card product-card" *ngFor="let catalog of catalogs">
+      <div class="product-image" [style.background-image]="'url(' + (catalog.imageUrl || 'https://images.unsplash.com/photo-1513708927534-1fc3f9169d48?auto=format&fit=crop&w=800&q=80') + ')'">
+      </div>
+      <div class="product-body">
+        <p class="small-text">SKU {{ catalog.sku || 'N/A' }}</p>
+        <h2>{{ catalog.catalogTitle || 'Untitled product' }}</h2>
+        <p>{{ catalog.category?.categoryTitle || 'General' }}</p>
+        <div class="product-meta">
+          <span class="price">₹{{ catalog.priceUnit?.toFixed(2) || '0.00' }}</span>
+          <span>{{ catalog.quantity || 0 }} in stock</span>
+        </div>
+      </div>
+    </article>
+  </div>
+</section>

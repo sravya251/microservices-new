@@ -1,0 +1,23 @@
+<section class="card auth-panel">
+  <div class="hero">
+    <h1>Welcome back</h1>
+    <p>Enter your username and password to sign in and browse the catalog.</p>
+  </div>
+
+  <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="form-grid">
+    <label>
+      Username
+      <input formControlName="username" placeholder="Your username" />
+    </label>
+
+    <label>
+      Password
+      <input type="password" formControlName="password" placeholder="Your password" />
+    </label>
+
+    <button type="submit" [disabled]="isLoading">{{ isLoading ? 'Signing in...' : 'Login' }}</button>
+
+    <p class="small-text">New to the shop? <a routerLink="/register">Create an account</a>.</p>
+    <div *ngIf="message" class="error-pill">{{ message }}</div>
+  </form>
+</section>

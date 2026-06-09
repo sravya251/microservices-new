@@ -1,0 +1,1 @@
+{"ast":null,"code":"export const environment = {\n  production: false,\n  authApiUrl: '/api/v1/auth',\n  catalogApiUrl: '/api/catalogs',\n  cartApiUrl: '/api/v1/carts',\n  orderApiUrl: '/api/v1/orders'\n};","map":null,"metadata":{},"sourceType":"module","externalDependencies":[]}

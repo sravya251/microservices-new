@@ -1,0 +1,1 @@
+{"ast":null,"code":"export const environment = {\n  production: false,\n  authApiUrl: 'http://localhost:9091/api/v1/auth',\n  catalogApiUrl: 'http://localhost:9094/api/catalogs'\n};","map":null,"metadata":{},"sourceType":"module","externalDependencies":[]}

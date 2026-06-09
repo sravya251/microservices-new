@@ -1,0 +1,59 @@
+.page-panel {
+  padding: 1.8rem;
+}
+
+.catalogs-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.catalogs-header h1 {
+  margin: 0;
+  font-size: 2rem;
+}
+
+.product-card {
+  overflow: hidden;
+  display: grid;
+  grid-template-rows: 180px auto;
+}
+
+.product-image {
+  background-size: cover;
+  background-position: center;
+  min-height: 180px;
+  width: 100%;
+}
+
+.product-body {
+  padding: 1.2rem;
+  display: grid;
+  gap: 0.7rem;
+}
+
+.product-body h2 {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+.product-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--muted);
+}
+
+.price {
+  font-weight: 700;
+  color: var(--primary-strong);
+}
+
+.button.secondary {
+  background: #f8fafc;
+  color: var(--primary-strong);
+  border: 1px solid rgba(148, 163, 184, 0.35);
+}
